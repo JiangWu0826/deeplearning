@@ -1,7 +1,25 @@
 ========================================
 Git 日常指令手册  (深度学习学习计划)
 项目路径: C:\Users\user\Desktop\wj\deeplearning
+Python 环境: DSAC2.0 (Python 3.8.16 / torch 2.3.0 CPU)
 ========================================
+
+----------------------------------------
+零、怎么运行这个项目（先看这里）
+----------------------------------------
+方式1 (推荐, 最省事):  双击 run.bat
+方式2 (命令行):
+    conda activate DSAC2.0
+    cd /d C:\Users\user\Desktop\wj\deeplearning
+    python cnn.py
+
+注意: 一定要用 DSAC2.0 环境！
+      其他环境 (issac_DSAC 等) 里可能没装 torch/torchvision。
+
+如果数据集丢失，先重新下载 (支持断点续传):
+    conda activate DSAC2.0
+    python download_mnist.py --tool urllib
+
 
 ----------------------------------------
 一、每次改完代码，跑这 4 条就行
@@ -127,12 +145,20 @@ git commit -m "Fix: 修正卷积层参数"
 Repository not found          GitHub 上没建仓库，或名字拼错，或账号不对
                              先在浏览器打开 https://github.com/JiangWu0826/deeplearning 确认
 Recv failure: Connection ...  网络问题，配代理 (见第七节)
+OpenSSL SSL_connect: SSL_ERROR_SYSCALL
+                              代理节点不稳，换节点/切全局模式后重试
 remote origin already exists  已经设过 origin，不用再 git remote add
 rejected / fetch first        远程有你本地没有的提交，先 git pull 再 push
 could not read Username       凭据丢了，执行:
                               git config --global credential.helper manager
                               然后重新 push，会弹窗登录
 Authentication failed         token/密码过期，重新登录
+
+数据集相关报错:
+HTTP Error 502 Bad Gateway    yann.lecun.com 官网已不可用，属正常现象
+Error downloading xxx         网络问题，运行 python download_mnist.py 手动下载
+Dataset not found             原始 .gz 下了但没解压，同上跑一次脚本即可
+MD5 mismatch                 文件下载残缺，脚本会自动删除重下
 
 ========================================
 日常只有这一件事要做:

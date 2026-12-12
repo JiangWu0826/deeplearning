@@ -1,9 +1,16 @@
+import os
+
 import torch
 import torch.nn as nn
 import torch.optim as optim
 import torchvision
 import torchvision.transforms as transforms
 from torch.utils.data import DataLoader
+
+# =========================
+# 0. 随机种子（让每次结果可复现）
+# =========================
+torch.manual_seed(42)
 
 # =========================
 # 1. 设置设备
@@ -19,17 +26,24 @@ transform = transforms.Compose([
     transforms.Normalize((0.1307,), (0.3081,))
 ])
 
+# 数据已在本地时不要再联网检查（download=False）
+# 若 data/MNIST/raw 为空，先运行 python download_mnist.py
+DATA_ROOT = "./data"
+_download = not os.path.exists(os.path.join(DATA_ROOT, "MNIST", "raw", "train-images-idx3-ubyte.gz"))
+if _download:
+    print("本地没有 MNIST 数据，将尝试联网下载（建议改用 download_mnist.py）")
+
 train_dataset = torchvision.datasets.MNIST(
-    root="./data",
+    root=DATA_ROOT,
     train=True,
-    download=True,
+    download=_download,
     transform=transform
 )
 
 test_dataset = torchvision.datasets.MNIST(
-    root="./data",
+    root=DATA_ROOT,
     train=False,
-    download=True,
+    download=_download,
     transform=transform
 )
 
@@ -76,7 +90,9 @@ class CNN(nn.Module):
         x = self.relu2(x)
         x = self.pool2(x)
 
-        x = x.view(x.size(0), -1)
+        # reshape 比 view 安全：conv/pool 输出可能内存不连续，
+        # 在 GPU 上 x.view(...) 会报 "view size is not compatible with stride"
+        x = x.reshape(x.size(0), -1)
 
         x = self.fc1(x)
         x = self.relu3(x)
@@ -102,6 +118,23 @@ optimizer = optim.Adam(
 # 5. 模型训练
 # =========================
 epochs = 5
+
+
+def evaluate(loader):
+    """返回该数据集上的准确率（%），不计算梯度"""
+    model.eval()
+    correct = 0
+    total = 0
+    with torch.no_grad():
+        for images, labels in loader:
+            images = images.to(device)
+            labels = labels.to(device)
+            outputs = model(images)
+            _, predicted = torch.max(outputs, 1)
+            total += labels.size(0)
+            correct += (predicted == labels).sum().item()
+    return 100.0 * correct / total
+
 
 for epoch in range(epochs):
 
@@ -131,35 +164,21 @@ for epoch in range(epochs):
 
         running_loss += loss.item()
 
+    avg_loss = running_loss / len(train_loader)
+
+    # 每轮结束后看一次准确率，比只看 loss 直观
+    acc = evaluate(test_loader)
+
     print(
         f"Epoch [{epoch+1}/{epochs}], "
-        f"Loss: {running_loss/len(train_loader):.4f}"
+        f"Loss: {avg_loss:.4f}, "
+        f"准确率: {acc:.2f}%"
     )
 
 # =========================
 # 6. 模型测试
 # =========================
-model.eval()
-
-correct = 0
-total = 0
-
-with torch.no_grad():
-
-    for images, labels in test_loader:
-
-        images = images.to(device)
-        labels = labels.to(device)
-
-        outputs = model(images)
-
-        _, predicted = torch.max(outputs, 1)
-
-        total += labels.size(0)
-
-        correct += (predicted == labels).sum().item()
-
-accuracy = 100 * correct / total
+accuracy = evaluate(test_loader)
 
 print("==========================")
 print(f"测试集准确率：{accuracy:.2f}%")
