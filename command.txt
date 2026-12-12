@@ -1,1 +1,4 @@
 git指令学习
+git add .
+git commit -m "Day 1 - Python基础学习"
+git push origin main
