@@ -1,23 +1,26 @@
 @echo off
 REM ============================================================
-REM ä¸€é”®è¿è¡Œ cnn.py (è‡ªåŠ¨ä½¿ç”¨ DSAC2.0 çŽ¯å¢ƒ)
-REM åŒå‡»è¿è¡Œï¼Œæˆ–åœ¨ç»ˆç«¯æ‰§è¡Œ: run.bat
+REM Ò»¼üÔËÐÐ cnn.py (×Ô¶¯Ê¹ÓÃ DSAC2.0 »·¾³)
+REM Ë«»÷ÔËÐÐ£¬»òÔÚÖÕ¶ËÖ´ÐÐ: run.bat
 REM ============================================================
+
+REM ÈÃ¿ØÖÆÌ¨°´ UTF-8 ÏÔÊ¾£¬±ÜÃâÖÐÎÄÂÒÂë
+chcp 65001 >nul
 
 set PYTHON=D:\anaconda3\envs\DSAC2.0\python.exe
 
 if not exist "%PYTHON%" (
-    echo [é”™è¯¯] æ‰¾ä¸åˆ° DSAC2.0 çŽ¯å¢ƒ: %PYTHON%
-    echo è¯·ç¡®è®¤ conda çŽ¯å¢ƒæ˜¯å¦å­˜åœ¨: conda env list
+    echo [´íÎó] ÕÒ²»µ½ DSAC2.0 »·¾³: %PYTHON%
+    echo ÇëÈ·ÈÏ conda »·¾³ÊÇ·ñ´æÔÚ: conda env list
     pause
     exit /b 1
 )
 
 cd /d "%~dp0"
-echo ä½¿ç”¨çŽ¯å¢ƒ: DSAC2.0
-echo å·¥ä½œç›®å½•: %CD%
+echo Ê¹ÓÃ»·¾³: DSAC2.0
+echo ¹¤×÷Ä¿Â¼: %CD%
 echo ----------------------------------------
 "%PYTHON%" cnn.py
 echo ----------------------------------------
-echo è¿è¡Œç»“æŸ
+echo ÔËÐÐ½áÊø
 pause
