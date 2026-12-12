@@ -1,0 +1,25 @@
+# 数据集（体积大，运行时自动下载）
+data/
+*.pt
+*.pth
+*.onnx
+*.h5
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# 编辑器
+.vscode/
+.idea/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# 系统文件
+Thumbs.db
+.DS_Store
