@@ -26,24 +26,28 @@ transform = transforms.Compose([
     transforms.Normalize((0.1307,), (0.3081,))
 ])
 
-# 数据已在本地时不要再联网检查（download=False）
-# 若 data/MNIST/raw 为空，先运行 python download_mnist.py
+# 数据已在本地时不再联网。torchvision 检查的是解压后无后缀的文件
 DATA_ROOT = "./data"
-_download = not os.path.exists(os.path.join(DATA_ROOT, "MNIST", "raw", "train-images-idx3-ubyte.gz"))
+_need_file = os.path.join(DATA_ROOT, "MNIST", "raw", "train-images-idx3-ubyte")
+_download = not os.path.exists(_need_file)
 if _download:
-    print("本地没有 MNIST 数据，将尝试联网下载（建议改用 download_mnist.py）")
+    print("=" * 50)
+    print("本地没有 MNIST 数据，请先运行:")
+    print("    python download_mnist.py --tool urllib")
+    print("=" * 50)
+    raise SystemExit(1)
 
 train_dataset = torchvision.datasets.MNIST(
     root=DATA_ROOT,
     train=True,
-    download=_download,
+    download=False,
     transform=transform
 )
 
 test_dataset = torchvision.datasets.MNIST(
     root=DATA_ROOT,
     train=False,
-    download=_download,
+    download=False,
     transform=transform
 )
 
@@ -183,10 +187,3 @@ accuracy = evaluate(test_loader)
 print("==========================")
 print(f"测试集准确率：{accuracy:.2f}%")
 print("==========================")
-
-# =========================
-# 7. 保存模型
-# =========================
-torch.save(model.state_dict(), "cnn_mnist.pth")
-
-print("模型已保存为 cnn_mnist.pth")
