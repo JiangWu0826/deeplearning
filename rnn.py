@@ -77,9 +77,9 @@ class RNN(nn.Module):
         # batch_first=True 表示输入形状是 (batch, 序列长度, 特征维度)
         self.rnn = nn.RNN(
             input_size=input_size,
-            hidden_size=hidden_size,
-            num_layers=1,
-            batch_first=True,
+            hidden_size=hidden_size,  #它表示隐藏状态的维度为 128。h
+            num_layers=1,  #表示只有一层 RNN。
+            batch_first=True, #SEQ_LEN=28：序列长度为 28。(batch, sequence_length, input_size)
         )
 
         # 读完整段序列后，用最后时刻的隐藏状态做分类
@@ -93,7 +93,7 @@ class RNN(nn.Module):
 
         # out: 每个时间步的输出 (batch, 28, hidden_size)
         # h_n: 最后一个时间步的隐藏状态 (1, batch, hidden_size)
-        out, h_n = self.rnn(x)
+        out, h_n = self.rnn(x)  #序列长度（28 个时间步）一个时间步有28个特征数
 
         # 用最后时刻的隐藏状态去分类（它"看完了整张图"）
         # h_n[-1] 取最后一层的状态 -> (batch, hidden_size)
