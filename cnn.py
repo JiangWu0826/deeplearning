@@ -71,24 +71,24 @@ class CNN(nn.Module):
     def __init__(self):
         super(CNN, self).__init__()
 
-        self.conv1 = nn.Conv2d(1, 32, kernel_size=3, padding=1)
+        self.conv1 = nn.Conv2d(1, 32, kernel_size=3, padding=1)  #输入 1 通道28*28 ，输出 32 通道，3×3 卷积核 ,1次填充完整
         self.relu1 = nn.ReLU()
-        self.pool1 = nn.MaxPool2d(2, 2)
+        self.pool1 = nn.MaxPool2d(2, 2)  #：每池化一次尺寸减半，32*14*14
 
-        self.conv2 = nn.Conv2d(32, 64, kernel_size=3, padding=1)
+        self.conv2 = nn.Conv2d(32, 64, kernel_size=3, padding=1)#64*14*14
         self.relu2 = nn.ReLU()
-        self.pool2 = nn.MaxPool2d(2, 2)
+        self.pool2 = nn.MaxPool2d(2, 2)#64*7*7
 
         self.fc1 = nn.Linear(64 * 7 * 7, 128)
         self.relu3 = nn.ReLU()
 
-        self.fc2 = nn.Linear(128, 10)
+        self.fc2 = nn.Linear(128, 10)  # 输出 10 个类别
 
     def forward(self, x):
 
         x = self.conv1(x)
         x = self.relu1(x)
-        x = self.pool1(x)
+        x = self.pool1(x)  #1个灰度通道，变成32通道，卷积核变成尺寸 
 
         x = self.conv2(x)
         x = self.relu2(x)
